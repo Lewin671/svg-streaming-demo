@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SVG Streaming Demo</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <div class="brand">
+          <div class="mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" role="img">
+              <path d="M4 12c0-4.4 3.6-8 8-8 2.3 0 4.4 1 5.8 2.6L16 8.4A5.6 5.6 0 0 0 12 6a6 6 0 1 0 5.3 8.7h-4.7v-2.4H21c-.1 5-3.7 7.7-9 7.7-4.4 0-8-3.6-8-8Z" />
+            </svg>
+          </div>
+          <div>
+            <p>SVG Streaming Demo</p>
+            <span>Claude Web 风格的实时生成预览</span>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <button class="icon-button" id="resetBtn" type="button" aria-label="重置">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4.5 6.5V3h2v3.5H10v2H4.5Zm.7 5.9a7 7 0 1 0 2-5l-1.4-1.4a9 9 0 1 1-2.5 8.4Z" />
+            </svg>
+          </button>
+          <button class="primary-button" id="playBtn" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M8 5.1v13.8L19 12Z" />
+            </svg>
+            <span>开始生成</span>
+          </button>
+        </div>
+      </header>
+
+      <main class="workspace">
+        <aside class="chat-panel" aria-label="对话">
+          <div class="panel-head">
+            <span>对话</span>
+            <div class="status-dot" aria-label="在线"></div>
+          </div>
+          <div class="thread" id="thread">
+            <article class="message user-message">
+              <div class="avatar">你</div>
+              <div class="bubble">
+                <p>帮我做一个 SVG，边生成边展示，像 Claude Web 那样有实时预览。</p>
+              </div>
+            </article>
+            <article class="message assistant-message">
+              <div class="avatar">AI</div>
+              <div class="bubble">
+                <p id="assistantText">我会实时拼装 SVG，并在右侧显示每个片段到达后的 DOM 更新。</p>
+                <div class="typing" id="typingDots" aria-hidden="true">
+                  <span></span>
+                  <span></span>
+                  <span></span>
+                </div>
+              </div>
+            </article>
+          </div>
+          <div class="prompt-box">
+            <input value="生成一个带数据流、节点和路径的 SVG 工作台插画" aria-label="提示词" />
+            <button type="button" aria-label="发送">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="m4 12 16-8-5.5 16-3-6.5Z" />
+              </svg>
+            </button>
+          </div>
+        </aside>
+
+        <section class="preview-panel" aria-label="SVG 预览">
+          <div class="panel-head">
+            <span>实时预览</span>
+            <div class="metrics">
+              <span id="nodeMetric">0 nodes</span>
+              <span id="byteMetric">0 bytes</span>
+            </div>
+          </div>
+          <div class="canvas-wrap">
+            <svg
+              id="streamSvg"
+              class="stream-svg"
+              viewBox="0 0 960 640"
+              role="img"
+              aria-labelledby="svgTitle svgDesc"
+            >
+              <title id="svgTitle">流式生成的 SVG 预览</title>
+              <desc id="svgDesc">演示 SVG 元素按数据片段到达并逐步渲染。</desc>
+            </svg>
+            <div class="empty-state" id="emptyState">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M4 5h16v14H4Zm2 2v10h12V7Zm2 2h4v2H8Zm0 4h8v2H8Z" />
+              </svg>
+              <span>等待流开始</span>
+            </div>
+          </div>
+          <div class="control-strip">
+            <label>
+              <span>速度</span>
+              <input id="speedRange" type="range" min="80" max="900" value="260" />
+            </label>
+            <button class="secondary-button" id="pauseBtn" type="button" disabled>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M7 5h3v14H7Zm7 0h3v14h-3Z" />
+              </svg>
+              <span>暂停</span>
+            </button>
+            <button class="secondary-button" id="stepBtn" type="button">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M5 5h2v14H5Zm5 0 9 7-9 7Z" />
+              </svg>
+              <span>单步</span>
+            </button>
+          </div>
+        </section>
+
+        <aside class="stream-panel" aria-label="流式输出">
+          <div class="tabs" role="tablist">
+            <button class="tab active" type="button">SVG</button>
+            <button class="tab" type="button">Events</button>
+          </div>
+          <div class="stream-stats">
+            <div>
+              <strong id="progressText">0%</strong>
+              <span>complete</span>
+            </div>
+            <div>
+              <strong id="chunkText">0/0</strong>
+              <span>chunks</span>
+            </div>
+          </div>
+          <div class="code-window">
+            <pre><code id="codeOutput"></code><span class="cursor" id="cursor">▋</span></pre>
+          </div>
+          <div class="timeline" id="timeline" aria-label="事件时间线"></div>
+        </aside>
+      </main>
+    </div>
+
+    <script src="./app.js"></script>
+  </body>
+</html>
